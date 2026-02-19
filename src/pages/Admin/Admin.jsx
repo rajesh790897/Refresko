@@ -12,7 +12,8 @@ const Admin = () => {
 
   useEffect(() => {
     const isAdminAuthenticated = localStorage.getItem('adminAuthenticated')
-    if (isAdminAuthenticated !== 'true') {
+    const adminRole = localStorage.getItem('adminRole')
+    if (isAdminAuthenticated !== 'true' || adminRole === 'volunteer') {
       navigate('/login/admin')
     }
   }, [navigate])
@@ -20,6 +21,7 @@ const Admin = () => {
   const handleLogout = () => {
     localStorage.removeItem('adminAuthenticated')
     localStorage.removeItem('adminLoginEmail')
+    localStorage.removeItem('adminRole')
     navigate('/')
   }
 

@@ -53,13 +53,17 @@ const normalizePayments = (records) => {
     const rawFoodPreference = payment.foodPreference ?? payment.food_preference ?? payment.paymentFoodPreference ?? (foodIncluded ? localStorage.getItem('paymentFoodPreference') : null)
 
     // Build full screenshot URL from API response
-    let screenshotUrl = payment.screenshot || payment.paymentScreenshot || null
-    
-    // If backend returned screenshot_path, it's already converted to full URL
-    // Otherwise check localStorage for base64 data
-    if (!screenshotUrl && payment.screenshot_path) {
-      const apiBase = cpanelApi.baseUrl || 'https://api-refresko.skf.edu.in'
-      screenshotUrl = apiBase + payment.screenshot_path
+    let screenshotUrl = payment.screenshot || payment.paymentScreenshot || payment.screenshot_url || null
+
+    const rawPath = payment.screenshot_path || payment.screenshotPath || payment.paymentScreenshotPath || ''
+    if (!screenshotUrl && rawPath) {
+      const apiBase = (cpanelApi.baseUrl || 'https://api-refresko.skf.edu.in').replace(/\/$/, '')
+      const normalizedPath = rawPath.startsWith('http')
+        ? rawPath
+        : rawPath.startsWith('/')
+          ? rawPath
+          : `/${rawPath}`
+      screenshotUrl = normalizedPath.startsWith('http') ? normalizedPath : `${apiBase}${normalizedPath}`
     }
 
     return {
@@ -206,15 +210,15 @@ const loadPaymentsWithApi = async () => {
       return normalized
     } catch (error) {
       console.error('Failed to load payments from database:', error)
-      return []
+      return loadPaymentsFromLocalStorage()
     }
   }
 
   console.warn('⚠️ cPanel API not configured - cannot load payments')
-  return []
+  return loadPaymentsFromLocalStorage()
 }
 
-const PaymentManagement = () => {
+const PaymentManagement = ({ readOnly = false }) => {
   const [payments, setPayments] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState('all')
@@ -796,6 +800,18 @@ const PaymentManagement = () => {
                     <span className="value">{selectedPayment.screenshotName || 'Uploaded'}</span>
                   </div>
                 )}
+                {selectedPayment.screenshot && (
+                  <div className="detail-row">
+                    <span className="label">Payment Proof:</span>
+                    <span className="value">
+                      <img
+                        src={selectedPayment.screenshot}
+                        alt={selectedPayment.screenshotName || 'Payment screenshot'}
+                        className="receipt-screenshot-preview"
+                      />
+                    </span>
+                  </div>
+                )}
                 <div className="detail-row">
                   <span className="label">Date:</span>
                   <span className="value">{new Date(selectedPayment.date).toLocaleString()}</span>
@@ -820,22 +836,24 @@ const PaymentManagement = () => {
 
               <div className="receipt-footer">
                 <p>Thank you for participating in Refresko 2026!</p>
-                <div className="receipt-admin-actions">
-                  <button
-                    className="receipt-action-btn approve"
-                    onClick={() => handleUpdatePaymentStatus(selectedPayment.id, 'approved')}
-                    disabled={selectedPayment.status === 'completed'}
-                  >
-                    Approve
-                  </button>
-                  <button
-                    className="receipt-action-btn decline"
-                    onClick={() => handleUpdatePaymentStatus(selectedPayment.id, 'declined')}
-                    disabled={selectedPayment.status === 'declined'}
-                  >
-                    Decline
-                  </button>
-                </div>
+                {!readOnly && (
+                  <div className="receipt-admin-actions">
+                    <button
+                      className="receipt-action-btn approve"
+                      onClick={() => handleUpdatePaymentStatus(selectedPayment.id, 'approved')}
+                      disabled={selectedPayment.status === 'completed'}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      className="receipt-action-btn decline"
+                      onClick={() => handleUpdatePaymentStatus(selectedPayment.id, 'declined')}
+                      disabled={selectedPayment.status === 'declined'}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                )}
                 <button
                   className="download-receipt-btn"
                   onClick={() => handleDownloadReceipt(selectedPayment)}

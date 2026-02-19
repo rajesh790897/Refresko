@@ -10,7 +10,10 @@ const normalizePhone = (value) => value.replace(/\D/g, '')
 const Login = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const isAdminLoginMode = location.pathname.endsWith('/admin') || new URLSearchParams(location.search).get('role') === 'admin'
+  const roleParam = new URLSearchParams(location.search).get('role')
+  const isAdminLoginMode = location.pathname.endsWith('/admin') || roleParam === 'admin'
+  const isVolunteerLoginMode = location.pathname.endsWith('/volunteer') || roleParam === 'volunteer'
+  const isStaffLoginMode = isAdminLoginMode || isVolunteerLoginMode
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -26,8 +29,9 @@ const Login = () => {
     const isAuthenticated = localStorage.getItem('isAuthenticated')
     const profileCompleted = localStorage.getItem('profileCompleted')
 
-    if (isAdminLoginMode && isAdminAuthenticated === 'true') {
-      navigate('/admin')
+    if (isStaffLoginMode && isAdminAuthenticated === 'true') {
+      const adminRole = localStorage.getItem('adminRole')
+      navigate(adminRole === 'volunteer' ? '/volunteer' : '/admin')
       return
     }
 
@@ -60,15 +64,17 @@ const Login = () => {
 
     // Keep a small delay for UI consistency
     setTimeout(async () => {
-      if (isAdminLoginMode && cpanelApi.isConfigured()) {
+      if (isStaffLoginMode && cpanelApi.isConfigured()) {
         try {
           const response = await cpanelApi.adminLogin({ email: formData.email, password: formData.password })
 
           if (response?.success && response?.admin) {
+            const role = response.admin.role || 'admin'
             localStorage.removeItem('isAuthenticated')
             localStorage.setItem('adminAuthenticated', 'true')
             localStorage.setItem('adminLoginEmail', response.admin.email)
-            navigate('/admin')
+            localStorage.setItem('adminRole', role)
+            navigate(role === 'volunteer' ? '/volunteer' : '/admin')
             return
           }
 
@@ -95,15 +101,17 @@ const Login = () => {
           admin.status === 'active'
       )
 
-      if (isAdminLoginMode && matchingAdmin) {
+      if (isStaffLoginMode && matchingAdmin) {
+        const role = matchingAdmin.role || 'admin'
         localStorage.removeItem('isAuthenticated')
         localStorage.setItem('adminAuthenticated', 'true')
         localStorage.setItem('adminLoginEmail', matchingAdmin.email)
-        navigate('/admin')
+        localStorage.setItem('adminRole', role)
+        navigate(role === 'volunteer' ? '/volunteer' : '/admin')
         return
       }
 
-      if (isAdminLoginMode) {
+      if (isStaffLoginMode) {
         setError('Invalid credentials. Please try again.')
         setIsLoading(false)
         return
@@ -208,7 +216,7 @@ const Login = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.5 }}
           >
-            {isAdminLoginMode ? 'ADMIN LOGIN' : 'SKF STUDENT LOGIN'}
+            {isVolunteerLoginMode ? 'VOLUNTEER LOGIN' : isAdminLoginMode ? 'ADMIN LOGIN' : 'SKF STUDENT LOGIN'}
           </motion.h1>
           
           <motion.p
@@ -217,9 +225,11 @@ const Login = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.7 }}
           >
-            {isAdminLoginMode
-              ? 'Sign in with admin credentials created by super admin'
-              : 'Enter student code and phone number to continue'}
+            {isVolunteerLoginMode
+              ? 'Sign in with volunteer credentials created by super admin'
+              : isAdminLoginMode
+                ? 'Sign in with admin credentials created by super admin'
+                : 'Enter student code and phone number to continue'}
           </motion.p>
         </div>
 
@@ -240,7 +250,7 @@ const Login = () => {
             </motion.div>
           )}
 
-          {isAdminLoginMode ? null : (
+          {isStaffLoginMode ? null : (
             <div className="demo-credentials">
               <p className="demo-label">Student Login Format:</p>
               <p className="demo-info">Student Code: <span>BTECH\2022\CSE\0001</span></p>
@@ -249,14 +259,16 @@ const Login = () => {
           )}
 
           <div className="form-group">
-            <label htmlFor="email">{isAdminLoginMode ? 'Admin Email' : 'Student Code'}</label>
+            <label htmlFor="email">
+              {isVolunteerLoginMode ? 'Volunteer Email' : isAdminLoginMode ? 'Admin Email' : 'Student Code'}
+            </label>
             <input
-              type={isAdminLoginMode ? 'email' : 'text'}
+              type={isStaffLoginMode ? 'email' : 'text'}
               id="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder={isAdminLoginMode ? 'admin@skf.in' : 'BTECH\\2022\\CSE\\0001'}
+              placeholder={isStaffLoginMode ? 'staff@skf.in' : 'BTECH\\2022\\CSE\\0001'}
               required
               className="form-input"
               disabled={isLoading}
@@ -264,14 +276,14 @@ const Login = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">{isAdminLoginMode ? 'Password' : 'Phone Number'}</label>
+            <label htmlFor="password">{isStaffLoginMode ? 'Password' : 'Phone Number'}</label>
             <input
               type="password"
               id="password"
               name="password"
               value={formData.password}
               onChange={handleChange}
-              placeholder={isAdminLoginMode ? 'Enter your password' : 'Enter phone number'}
+              placeholder={isStaffLoginMode ? 'Enter your password' : 'Enter phone number'}
               required
               className="form-input"
               disabled={isLoading}
@@ -297,7 +309,7 @@ const Login = () => {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 1.1 }}
         >
-          {isAdminLoginMode ? (
+          {isStaffLoginMode ? (
             <Link to="/login" className="switch-link">
               ← Back to Login Choice
             </Link>
@@ -307,7 +319,7 @@ const Login = () => {
             </Link>
           )}
 
-          {isAdminLoginMode ? null : (
+          {isStaffLoginMode ? null : (
             <>
               <p className="auth-divider">
                 <span>Not an SKF student?</span>

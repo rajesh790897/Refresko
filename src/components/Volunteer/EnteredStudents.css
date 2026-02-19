@@ -1,0 +1,107 @@
+.entered-students {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #f2f2f2;
+}
+
+.entered-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+}
+
+.entered-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.entered-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entered-search input {
+  width: min(320px, 100%);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #0f0f0f;
+  color: #f2f2f2;
+}
+
+.entered-status {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.entered-status button {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  font-weight: 600;
+  color: #f2f2f2;
+}
+
+.entered-status button.active {
+  background: #ff0033;
+  color: #fff;
+  border-color: #ff0033;
+}
+
+.entered-table-wrapper {
+  overflow-x: auto;
+  background: #121212;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.entered-table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.entered-table-wrapper th,
+.entered-table-wrapper td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.entered-table-wrapper th {
+  background: rgba(255, 0, 51, 0.12);
+  font-weight: 700;
+}
+
+.entered-empty {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.entered-pagination {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.entered-pagination button {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  color: #f2f2f2;
+}
+
+.entered-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

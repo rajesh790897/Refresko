@@ -19,6 +19,28 @@ const saveAdminAccountsToLocalStorage = (accounts) => {
   window.dispatchEvent(new Event('adminAccountsUpdated'))
 }
 
+const upsertLocalAdminAccount = (accounts, payload) => {
+  const existingIndex = accounts.findIndex((account) => account.email === payload.email)
+  if (existingIndex >= 0) {
+    const updated = [...accounts]
+    updated[existingIndex] = { ...updated[existingIndex], ...payload }
+    return updated
+  }
+
+  return [
+    ...accounts,
+    {
+      id: payload.id || `ADM-${Date.now()}`,
+      name: payload.name,
+      email: payload.email,
+      password: payload.password,
+      role: payload.role || 'admin',
+      status: payload.status || 'active',
+      createdAt: payload.createdAt || new Date().toISOString()
+    }
+  ]
+}
+
 const loadAdminAccountsWithApi = async () => {
   if (cpanelApi.isConfigured()) {
     try {
@@ -39,7 +61,8 @@ const AdminLoginManagement = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    password: ''
+    password: '',
+    role: 'admin'
   })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -66,6 +89,7 @@ const AdminLoginManagement = () => {
     const name = formData.name.trim()
     const email = formData.email.trim().toLowerCase()
     const password = formData.password.trim()
+    const role = formData.role || 'admin'
 
     if (!name || !email || !password) {
       setError('All fields are required')
@@ -86,25 +110,34 @@ const AdminLoginManagement = () => {
     // Always try API first for cross-device sync
     if (cpanelApi.isConfigured()) {
       try {
-        const response = await cpanelApi.createAdmin({ name, email, password, role: 'admin' })
+        const response = await cpanelApi.createAdmin({ name, email, password, role })
         console.log('✅ Admin created via API:', response)
-        
-        // Refresh admin list from database
+
         const refreshed = await loadAdminAccountsWithApi()
         setAdminAccounts(refreshed)
-        setFormData({ name: '', email: '', password: '' })
+        setFormData({ name: '', email: '', password: '', role: 'admin' })
         setSuccess('✓ Admin created and synced to database')
         setError('')
         return
       } catch (apiError) {
         console.error('API create admin failed:', apiError)
-        setError(`⚠ Database sync failed: ${apiError.message}. Please try again.`)
-        return
+        // Fall back to local storage for offline mode
       }
-    } else {
-      setError('⚠ API not configured. Cannot create admin - please check your .env file.')
-      return
     }
+
+    const nextAccounts = upsertLocalAdminAccount(adminAccounts, {
+      name,
+      email,
+      password,
+      role,
+      status: 'active'
+    })
+
+    setAdminAccounts(nextAccounts)
+    saveAdminAccountsToLocalStorage(nextAccounts)
+    setFormData({ name: '', email: '', password: '', role: 'admin' })
+    setSuccess('✓ Admin created locally (offline mode)')
+    setError('')
   }
 
   const handleToggleStatus = async (adminId) => {
@@ -120,7 +153,7 @@ const AdminLoginManagement = () => {
         setAdminAccounts(refreshed)
         return
       } catch {
-        setError('Failed to update admin status via API')
+        setError('API update failed. Using local update instead.')
       }
     }
 
@@ -152,8 +185,7 @@ const AdminLoginManagement = () => {
         setSuccess('Password updated successfully')
         return
       } catch {
-        setError('Failed to update password via API')
-        return
+        setError('API update failed. Using local update instead.')
       }
     }
 
@@ -179,8 +211,7 @@ const AdminLoginManagement = () => {
         setAdminAccounts(refreshed)
         return
       } catch {
-        setError('Failed to delete admin via API')
-        return
+        setError('API delete failed. Using local delete instead.')
       }
     }
 
@@ -243,6 +274,19 @@ const AdminLoginManagement = () => {
               required
             />
           </div>
+          <div className="form-group">
+            <label htmlFor="adminRole">Role</label>
+            <select
+              id="adminRole"
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              required
+            >
+              <option value="admin">Admin</option>
+              <option value="volunteer">Volunteer</option>
+            </select>
+          </div>
         </div>
 
         {error && <p className="form-message error">{error}</p>}
@@ -258,6 +302,7 @@ const AdminLoginManagement = () => {
               <th>Admin ID</th>
               <th>Name</th>
               <th>Email</th>
+              <th>Role</th>
               <th>Status</th>
               <th>Created</th>
               <th>Actions</th>
@@ -269,6 +314,7 @@ const AdminLoginManagement = () => {
                 <td className="admin-id">{account.id}</td>
                 <td>{account.name}</td>
                 <td>{account.email}</td>
+                <td>{account.role || 'admin'}</td>
                 <td>
                   <span className={`status-badge ${account.status}`}>{account.status}</span>
                 </td>

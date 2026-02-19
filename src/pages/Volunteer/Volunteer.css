@@ -1,0 +1,138 @@
+.volunteer-dashboard {
+  min-height: 100vh;
+  background: #0c0b0b;
+  color: #f2f2f2;
+}
+
+.volunteer-header {
+  background: #0a0a0a;
+  color: #fff;
+  padding: 24px 40px;
+  border-bottom: 1px solid rgba(255, 0, 51, 0.35);
+}
+
+.volunteer-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.volunteer-logo a {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.volunteer-title h1 {
+  margin: 0;
+  font-size: 1.7rem;
+}
+
+.volunteer-title p {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.volunteer-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #fff;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.volunteer-nav {
+  background: #121212;
+  border-bottom: 1px solid rgba(255, 0, 51, 0.2);
+}
+
+.volunteer-nav-container {
+  display: flex;
+  gap: 12px;
+  padding: 16px 40px;
+  flex-wrap: wrap;
+}
+
+.volunteer-nav .nav-tab {
+  border: 1px solid rgba(255, 0, 51, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f2f2f2;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.volunteer-nav .nav-tab.active {
+  background: #ff0033;
+  color: #fff;
+  border-color: #ff0033;
+}
+
+.volunteer-content {
+  padding: 28px 40px 48px;
+}
+
+.volunteer-dashboard .qr-card {
+  background: #121212;
+  color: #f2f2f2;
+  border: 1px solid rgba(255, 0, 51, 0.2);
+}
+
+.volunteer-dashboard .qr-header p {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.volunteer-dashboard .qr-scanner {
+  border: 1px dashed rgba(255, 0, 51, 0.5);
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 0, 51, 0.12),
+    rgba(255, 0, 51, 0.12) 12px,
+    rgba(255, 255, 255, 0.04) 12px,
+    rgba(255, 255, 255, 0.04) 24px
+  );
+}
+
+.volunteer-dashboard .qr-actions button,
+.volunteer-dashboard .qr-manual button {
+  background: #ff0033;
+  box-shadow: 0 12px 20px rgba(255, 0, 51, 0.3);
+}
+
+.volunteer-dashboard .qr-manual {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.volunteer-dashboard .qr-manual input {
+  background: #0f0f0f;
+  color: #f2f2f2;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 900px) {
+  .volunteer-header {
+    padding: 20px 24px;
+  }
+
+  .volunteer-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .volunteer-nav-container {
+    padding: 16px 24px;
+  }
+
+  .volunteer-content {
+    padding: 24px;
+  }
+}

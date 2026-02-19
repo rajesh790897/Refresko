@@ -11,6 +11,8 @@ import SuperAdmin from './pages/SuperAdmin/SuperAdmin.jsx'
 import ProfileSetup from './pages/ProfileSetup.jsx'
 import SKFDashboard from './pages/SKFDashboard.jsx'
 import PaymentGateway from './pages/PaymentGateway.jsx'
+import QRScanner from './pages/QRScanner.jsx'
+import Volunteer from './pages/Volunteer/Volunteer.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -20,12 +22,15 @@ createRoot(document.getElementById('root')).render(
         <Route path="/login" element={<Login />} />
         <Route path="/login/student" element={<Login />} />
         <Route path="/login/admin" element={<Login />} />
+        <Route path="/login/volunteer" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/volunteer" element={<Volunteer />} />
         <Route path="/super-admin" element={<SuperAdmin />} />
         <Route path="/profile-setup" element={<ProfileSetup />} />
         <Route path="/dashboard" element={<SKFDashboard />} />
         <Route path="/payment-gateway" element={<PaymentGateway />} />
+        <Route path="/qr-scanner" element={<QRScanner />} />
         <Route
           path="/events"
           element={
